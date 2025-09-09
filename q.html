@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>V3 Power — Neon HyperSite (Complete)</title>
+  <meta name="description" content="Complete animated landing site for V3 Power — neon FX, cinematic entrance, advanced canvas particles, cursor trails, contact capture (local storage), admin panel, gallery, checkout, responsive." />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#050114; --bg-2:#07102a; --neon1:#00ffe1; --neon2:#8a4dff; --neon3:#ff4d6d; --muted:#9fb0d3; --glass:rgba(255,255,255,0.03);
+      --radius:16px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg-2));color:#eaf2ff;overflow-x:hidden}
+    a{color:inherit}
+
+    /* progress top line */
+    #progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--neon1),var(--neon2));width:0;z-index:9999}
+
+    /* custom cursor */
+    .cursor{position:fixed;left:0;top:0;width:18px;height:18px;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;transition:transform .08s linear}
+    .cursor.big{width:64px;height:64px;border-radius:12px}
+
+    /* sticky nav */
+    nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:120;display:flex;gap:20px;align-items:center;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);padding:10px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.06);backdrop-filter:blur(8px)}
+    .brand{display:flex;gap:12px;align-items:center;font-weight:800;font-family:Orbitron}
+    .links{display:flex;gap:12px;color:var(--muted);font-weight:700}
+    .links a{padding:6px 10px;border-radius:8px}
+
+    /* full center hero */
+    .hero{min-height:92vh;display:grid;place-items:center;text-align:center;padding:48px 5%;position:relative}
+    .logo{width:96px;height:96px;border-radius:22px;display:grid;place-items:center;background:conic-gradient(from 120deg,var(--neon1),var(--neon2),var(--neon3));box-shadow:0 40px 140px rgba(138,77,255,.08)}
+    h1.title{font-family:Orbitron;font-weight:900;font-size:clamp(36px,8vw,84px);background:linear-gradient(90deg,var(--neon1),var(--neon2));-webkit-background-clip:text;color:transparent}
+    p.lead{color:var(--muted);max-width:70ch;margin-top:14px}
+
+    /* sweeping neon lines */
+    .sweep-lines{position:absolute;inset:0;z-index:5;pointer-events:none}
+    .sweep{position:absolute;height:1px;background:linear-gradient(90deg,transparent,var(--neon1),transparent);filter:blur(6px);opacity:.85}
+
+    /* animated scene canvas (particles & orbs) */
+    #scene{position:absolute;inset:0;z-index:0}
+
+    /* CTA */
+    .cta{display:flex;gap:12px;justify-content:center;margin-top:18px;z-index:40}
+    .btn{padding:12px 18px;border-radius:12px;font-weight:800;border:none;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--neon1),var(--neon2));color:#04121a;box-shadow:0 20px 80px rgba(138,77,255,.12)}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.06);color:var(--muted)}
+
+    /* sections */
+    section{padding:84px 5%;position:relative}
+    h2{font-family:Orbitron;margin-bottom:8px}
+    .muted{color:var(--muted)}
+    .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,.04);transition:transform .36s}
+    .card:hover{transform:translateY(-10px)}
+
+    /* gallery */
+    .gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .shot{height:260px;border-radius:12px;background:linear-gradient(135deg,#071226,#06111a);display:grid;place-items:center;border:1px solid rgba(255,255,255,.04)}
+
+    /* pricing */
+    .pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .plan{padding:18px;border-radius:12px}
+
+    /* contact form */
+    .form{max-width:840px;margin-inline:auto;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,.04)}
+    .row{display:flex;gap:12px;margin-bottom:10px}
+    .row input, .row textarea, .row select{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.06);background:transparent;color:inherit}
+    textarea{min-height:120px}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* admin area toggle */
+    .adminToggle{position:fixed;right:18px;bottom:18px;z-index:9997}
+    .adminPanel{position:fixed;right:18px;bottom:72px;width:420px;max-height:72vh;overflow:auto;background:#061126;border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,.06);z-index:9996}
+    .entry{padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.04);margin-bottom:8px}
+
+    /* modal checkout */
+    .modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.6);z-index:9995;visibility:hidden;opacity:0;transition:opacity .24s,visibility .24s}
+    .modal.show{visibility:visible;opacity:1}
+    .modalCard{width:min(760px,96%);background:linear-gradient(180deg,#061226,#071226);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,.06)}
+
+    footer{padding:40px 5%;border-top:1px solid rgba(255,255,255,.03);color:var(--muted)}
+
+    /* responsive tweaks */
+    @media (max-width:1000px){ .grid3{grid-template-columns:1fr 1fr} .pricing{grid-template-columns:1fr} .gallery{grid-template-columns:1fr} }
+    @media (max-width:680px){ nav{left:12px;transform:none} }
+
+  </style>
+</head>
+<body>
+  <div id="progress" aria-hidden="true"></div>
+  <div id="cursor" class="cursor" aria-hidden="true"></div>
+
+  <nav>
+    <div class="nav container">
+      <div class="brand"><div style="width:40px;height:40px;border-radius:10px;background:conic-gradient(from 90deg,var(--neon1),var(--neon2),var(--neon3));display:grid;place-items:center">⚡</div><div>V3 Power</div></div>
+      <div class="links">
+        <a href="#features">Features</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div style="margin-left:12px;display:flex;gap:8px">
+        <button id="sfx" class="btn ghost">🔊</button>
+        <button id="mute" class="btn ghost">Mute</button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <canvas id="scene"></canvas>
+
+      <div class="sweep-lines" aria-hidden>
+        <div class="sweep" style="top:14%;left:-25%;width:150%"></div>
+        <div class="sweep" style="top:44%;left:-40%;width:200%;height:2px;opacity:.6;animation-duration:5s"></div>
+        <div class="sweep" style="top:74%;left:-10%;width:120%;animation-duration:7s"></div>
+      </div>
+
+      <div class="hero container">
+        <div class="logo" aria-hidden>⚡</div>
+        <h1 class="title">V3 — NEON HYPERPOWER</h1>
+        <p class="lead">20,000mAh • 65W USB‑C PD • MagSafe capable • Multi‑safety ICs. A full, animated demo site with contact capture and admin viewer.</p>
+
+        <div class="cta">
+          <button class="btn primary" id="openCheckout">Pre‑Order</button>
+          <button class="btn ghost" id="scrollToContact">Get In Touch</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2>Features</h2>
+        <p class="muted">Built for speed, safety and spectacle.</p>
+        <div class="grid3" style="margin-top:18px">
+          <div class="card"><h4>65W PD</h4><p class="muted">Fast laptop charging with smart negotiation.</p></div>
+          <div class="card"><h4>MagSafe</h4><p class="muted">Align and charge wirelessly up to 15W.</p></div>
+          <div class="card"><h4>Smart BMS</h4><p class="muted">Cell balancing, thermal protection and more.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <div class="container">
+        <h2>Gallery</h2>
+        <div class="gallery" style="margin-top:18px">
+          <div class="shot">Hero mock</div>
+          <div class="shot">Ports & Details</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <h2>Pricing</h2>
+        <div class="pricing" style="margin-top:18px">
+          <div class="plan card"><div style="font-weight:800">V3 Lite</div><div class="muted">10,000mAh</div><b>£39</b><div style="margin-top:8px"><button class="btn primary buyBtn" data-plan="V3 Lite">Buy</button></div></div>
+          <div class="plan card"><div style="font-weight:800">V3 20K</div><div class="muted">20,000mAh • 65W</div><b>£69</b><div style="margin-top:8px"><button class="btn primary buyBtn" data-plan="V3 20K">Buy</button></div></div>
+          <div class="plan card"><div style="font-weight:800">V3 Pro</div><div class="muted">30,000mAh • MagSafe</div><b>£109</b><div style="margin-top:8px"><button class="btn primary buyBtn" data-plan="V3 Pro">Buy</button></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <h2>Contact & Pre‑Order</h2>
+        <p class="muted">Leave your details and we will contact you. Submissions are stored locally in your browser (demo).</p>
+
+        <form id="contactForm" class="form" autocomplete="off">
+          <div class="row"><input name="name" placeholder="Full name" required /><input name="phone" placeholder="Phone number" required /></div>
+          <div class="row"><input name="email" type="email" placeholder="Email" required /><select name="product"><option>V3 Lite — £39</option><option selected>V3 20K — £69</option><option>V3 Pro — £109</option></select></div>
+          <div class="row"><textarea name="message" placeholder="Message or delivery address (optional)"></textarea></div>
+          <div style="display:flex;gap:10px;align-items:center"><button class="btn primary" type="submit">Send</button><div class="small">We will reach out within 48 hours.</div></div>
+        </form>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap"><div class="muted">© <span id="year"></span> V3 Power</div><div class="muted">Made with neon ✨</div></div></div>
+  </footer>
+
+  <!-- modal checkout -->
+  <div id="checkoutModal" class="modal" role="dialog" aria-hidden="true">
+    <div class="modalCard">
+      <button id="closeModal" style="float:right;background:transparent;border:none;color:var(--muted);font-size:18px">✕</button>
+      <h3 style="font-family:Orbitron">Checkout (Demo)</h3>
+      <p class="muted">This is a simulated checkout for demo purposes only.</p>
+      <form id="checkoutForm" style="display:grid;gap:10px;margin-top:10px">
+        <input name="name" placeholder="Full name" required />
+        <input name="phone" placeholder="Phone" required />
+        <select name="plan"><option>V3 20K — £69</option></select>
+        <div style="display:flex;gap:8px"><button class="btn primary" type="submit">Confirm (Demo)</button><button type="button" id="closeBtn" class="btn ghost">Cancel</button></div>
+      </form>
+      <div id="checkoutStatus" class="muted" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- admin toggle -->
+  <div class="adminToggle"><button id="openAdmin" class="btn ghost">Admin: Show Submissions</button></div>
+  <div id="adminPanel" class="adminPanel" style="display:none">
+    <h4>Stored Submissions (local)</h4>
+    <div id="entries"></div>
+    <div style="margin-top:8px"><button id="clearEntries" class="btn ghost">Clear All</button></div>
+  </div>
+
+<script>
+  // set year
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // progress bar
+  const prog = document.getElementById('progress'); window.addEventListener('scroll', ()=>{ const pct = (window.scrollY/(document.body.scrollHeight-window.innerHeight))*100; prog.style.width = pct + '%'; });
+
+  // custom cursor
+  const cursor = document.getElementById('cursor'); let mx=window.innerWidth/2,my=window.innerHeight/2,cx=mx,cy=my; window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;}); function cLoop(){cx += (mx-cx)*0.18; cy += (my-cy)*0.18; cursor.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(cLoop);} cLoop();
+  window.addEventListener('mousedown',()=>cursor.classList.add('big')); window.addEventListener('mouseup',()=>cursor.classList.remove('big'));
+
+  // scene canvas: orbs + interactive mouse repulsion
+  const scene = document.getElementById('scene'); const sctx = scene.getContext('2d'); let W=innerWidth,H=innerHeight; function fit(){scene.width=W=innerWidth;scene.height=H=innerHeight;} window.addEventListener('resize', fit); fit();
+  const orbs=[]; for(let i=0;i<34;i++){ orbs.push({x:Math.random()*W,y:Math.random()*H, vx:(Math.random()-0.5)*0.6, vy:(Math.random()-0.5)*0.6, r:12+Math.random()*26, hue:160+Math.random()*220}); }
+  let mouse = {x:W/2,y:H/2}; window.addEventListener('mousemove', e=> mouse={x:e.clientX,y:e.clientY});
+  function drawScene(){ sctx.clearRect(0,0,W,H); for(const o of orbs){ // simple repulsion
+      const dx = o.x - mouse.x; const dy = o.y - mouse.y; const d = Math.sqrt(dx*dx+dy*dy); if(d<180){ const f = (180-d)/180; o.vx += (dx/d)*f*0.6; o.vy += (dy/d)*f*0.6; }
+      o.vx *= 0.995; o.vy *= 0.995; o.x += o.vx; o.y += o.vy;
+      if(o.x< -80) o.x = W+80; if(o.x>W+80) o.x=-80; if(o.y<-80) o.y=H+80; if(o.y>H+80) o.y=-80;
+      const g = sctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r*3); g.addColorStop(0, `hsla(${o.hue},100%,60%,0.18)`); g.addColorStop(1, `rgba(0,0,0,0)`);
+      sctx.fillStyle = g; sctx.beginPath(); sctx.arc(o.x,o.y,o.r,0,Math.PI*2); sctx.fill();
+    } requestAnimationFrame(drawScene);} drawScene();
+
+  // sweep lines animation slight offset controlled by mouse to feel alive
+  const sweeps = document.querySelectorAll('.sweep'); window.addEventListener('mousemove', e=>{const factor=(e.clientX/window.innerWidth-0.5)*40; sweeps.forEach((el,i)=>el.style.transform=`translateX(${factor*(i+1)}px)`)});
+
+  // small cursor trail (dots)
+  const trailHolder = document.createElement('div'); trailHolder.style.position='fixed'; trailHolder.style.inset='0'; trailHolder.style.pointerEvents='none'; trailHolder.style.zIndex='9998'; document.body.appendChild(trailHolder);
+  function spawnDot(x,y){ const d=document.createElement('div'); d.style.position='absolute'; d.style.left=x+'px'; d.style.top=y+'px'; const s=6+Math.random()*10; d.style.width=d.style.height=s+'px'; d.style.borderRadius='50%'; d.style.background = Math.random()>.5? 'rgba(0,255,225,.9)' : 'rgba(138,77,255,.9)'; d.style.filter='blur(6px)'; d.style.transform='translate(-50%,-50%)'; trailHolder.appendChild(d); setTimeout(()=>{ d.style.transition='all 900ms ease'; d.style.opacity='0'; d.style.transform='translate(-50%,-50%) scale(1.8)'; },20); setTimeout(()=>d.remove(),1100); }
+  window.addEventListener('mousemove', e=> spawnDot(e.clientX,e.clientY));
+
+  // small audio SFX using WebAudio — user must enable
+  const sfxBtn = document.getElementById('sfx'); const muteBtn = document.getElementById('mute'); let sfxOn=false; let actx=null; function tinyBeep(freq,dur=0.06){ if(!sfxOn) return; if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(); const g=actx.createGain(); o.type='sine'; o.frequency.value=freq; g.gain.value=0.06; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+dur);} sfxBtn.addEventListener('click', ()=>{ sfxOn=!sfxOn; sfxBtn.textContent = sfxOn? '🔊' : '🔈'; tinyBeep(880,0.04); }); muteBtn.addEventListener('click', ()=>{ sfxOn=false; sfxBtn.textContent='🔈'; });
+
+  // modal checkout logic
+  const modal = document.getElementById('checkoutModal'); const openCheckout=document.getElementById('openCheckout'); const closeModal=document.getElementById('closeModal'); const closeBtn=document.getElementById('closeBtn'); openCheckout.addEventListener('click', ()=>{ modal.classList.add('show'); modal.setAttribute('aria-hidden','false'); tinyBeep(880,0.05); }); closeModal.addEventListener('click', ()=> modal.classList.remove('show')); closeBtn.addEventListener('click', ()=> modal.classList.remove('show'));
+  document.querySelectorAll('.buyBtn').forEach(b=> b.addEventListener('click', ()=>{ modal.classList.add('show'); tinyBeep(750,0.04); }));
+
+  document.getElementById('checkoutForm').addEventListener('submit', e=>{ e.preventDefault(); const fd = new FormData(e.target); document.getElementById('checkoutStatus').textContent = 'Processing...'; setTimeout(()=>{ document.getElementById('checkoutStatus').textContent = 'Demo order confirmed — thank you!'; e.target.reset(); }, 1200); });
+
+  // smooth scroll to contact
+  document.getElementById('scrollToContact').addEventListener('click', ()=>{ document.getElementById('contact').scrollIntoView({behavior:'smooth'}); tinyBeep(720,0.04); });
+
+  // CONTACT FORM: save submissions to localStorage and show admin
+  const cform = document.getElementById('contactForm'); const entriesEl = document.getElementById('entries'); const adminPanel = document.getElementById('adminPanel'); const openAdmin = document.getElementById('openAdmin'); const clearEntries = document.getElementById('clearEntries');
+  function loadEntries(){ return JSON.parse(localStorage.getItem('v3_submissions')||'[]'); }
+  function saveEntries(arr){ localStorage.setItem('v3_submissions', JSON.stringify(arr)); }
+  function renderEntries(){ const data = loadEntries(); entriesEl.innerHTML=''; if(!data.length) entriesEl.innerHTML='<div class="small muted">No submissions yet.</div>'; data.slice().reverse().forEach((it,idx)=>{ const d = document.createElement('div'); d.className='entry'; d.innerHTML = `<div><strong>${escapeHtml(it.name)}</strong> — <span class="muted">${escapeHtml(it.product)}</span></div><div class="small">${escapeHtml(it.phone)} • ${escapeHtml(it.email)}</div><div style="margin-top:6px" class="small">${escapeHtml(it.message||'')}</div>`; entriesEl.appendChild(d); }); }
+  function escapeHtml(s){ if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+  cform.addEventListener('submit', e=>{ e.preventDefault(); const data = new FormData(cform); const obj = {name: data.get('name'), phone: data.get('phone'), email: data.get('email'), product: data.get('product'), message: data.get('message'), ts: Date.now()}; const arr = loadEntries(); arr.push(obj); saveEntries(arr); renderEntries(); adminPanel.style.display='block'; tinyBeep(900,0.06); alert('Thanks! Your details were saved (demo). We will contact you.'); cform.reset(); });
+
+  openAdmin.addEventListener('click', ()=>{ adminPanel.style.display = adminPanel.style.display==='block'?'none':'block'; renderEntries(); }); clearEntries.addEventListener('click', ()=>{ if(confirm('Clear all stored submissions?')){ localStorage.removeItem('v3_submissions'); renderEntries(); } });
+
+  // render entries on load (if admin opened)
+  renderEntries();
+
+  // accessibility: escape to close modal, enter to trigger buttons
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') modal.classList.remove('show'); if(e.key==='Enter' && document.activeElement && document.activeElement.classList.contains('buyBtn')){ document.activeElement.click(); } });
+
+  // small reveal on scroll
+  const io = new IntersectionObserver((entries)=>{ entries.forEach(en=>{ if(en.isIntersecting){ en.target.style.opacity=1; en.target.style.transform='translateY(0)'; } }); }, {threshold:.12}); document.querySelectorAll('.card,.shot,.plan').forEach(el=>{ el.style.opacity=0; el.style.transform='translateY(18px)'; el.style.transition='opacity .6s ease, transform .6s ease'; io.observe(el); });
+
+</script>
+</body>
+</html>
